@@ -1,54 +1,76 @@
 # AImages
 ![](img/forest%20sky.png)
 
-A script for generating images that contain hidden text.
+A script for generating images that contain hidden text using SDXL and ControlNet.
 
 Blog post and motivation: https://www.factsmachine.ai/p/hidden-in-plain-sight
 
+## Features
+- **SDXL Support**: Uses Stable Diffusion XL for higher quality images.
+- **Local Execution**: Run on your own NVIDIA GPU.
+- **Modal Support**: Run on Modal GPUs for easy scaling.
+- **Hidden Text/QR Code Monster**: Uses the latest SDXL ControlNet for embedding text or QR codes.
+
 ## Setup
-### Modal
-This script is designed to run on [Modal](www.modal.com) GPUs. Before running it, please set up your Modal account from your local machine. Please note that Modal is a commercial product
 
+### Local Installation
+To run the script locally, ensure you have an NVIDIA GPU and CUDA installed.
 
-
-To run the script, clone this repo to your local machine and install the dependencies:
-
-```
+```bash
 git clone https://github.com/jlowin/aimages
 cd aimages
-pip install -r requirements.txt
+pip install -e .
 ```
+
+### Modal Setup
+If you want to run on [Modal](https://www.modal.com), set up your Modal account and install the dependencies:
+
+```bash
+pip install modal
+modal setup
+```
+
 ## Running
 
-You'll need to create a control image. For best results, use a PNG of white text on a black background, like this one: 
+### Local Run
+You can run the script using the `aimages` command (installed via pip) or directly with python:
 
-![](img/example.png)
-
-Run the script with Modal, replacing the path and prompt appropriately:
-
-```
-modal run sd_controlnet.py \
-    --control-image-path path/to/your/control/image \
-    --prompt "a prompt to generate the full image" 
+```bash
+aimages --control-image-path img/example.png --prompt "a beautiful landscape"
 ```
 
-This will save an image on your computer.
+### Modal Run
+To run on Modal, use the `--run-modal` flag:
 
-Note: the first time you run this script, it will download all the model weights and create a Docker image for you. This can take a few minutes, but only needs to be done once. Subsequent runs should start in less than a minute and take only a few seconds to generate an image.
-
+```bash
+aimages --control-image-path img/example.png --prompt "a beautiful landscape" --run-modal
+```
+Alternatively, you can use the `modal run` command:
+```bash
+modal run aimages/sd_controlnet.py --control-image-path img/example.png --prompt "a beautiful landscape"
+```
 
 ## Options
 
-In addition to the control image and prompt, you can provide many options to control image generation:
-
-
 | Setting | Default | Notes |
 | --- | ---: | --- | 
-| `--seed` | | Provide an integer seed value to "fix" the model rather than using a random starting point. The seed for every model is always printed to the logs for reference. |
-| `--steps` | 30 | The number of model iterations to run. |
-| `--n` | 1 | The number of images to generate. |
-| `--negative-prompt` |  | Generated images will try to "avoid" this description |
-| `--guidance-scale` | 7.5 | The strength of the prompt for the Stable Diffusion model. Values between 7-9 are generally recommended; higher values will attempt to represent prompts more literally. |
-| `--controlnet-conditioning-scale` | 1.3 | The strength of the ControlNet. Values between 1-2 are effective; higher values make text more visible. |
-| `--sd-model` | `Lykon/AbsoluteReality` |This script automatically downloads a few popular Stable Diffusion weights: `runwayml/stable-diffusion-v1-5` (the base SD model), as well as `SG161222/Realistic_Vision_V5.1_noVAE`, `Lykon/AbsoluteReality`, and `Lykon/DreamShaper`. You can choose any of them to adjust the style of your images. |
+| `--control-image-path` | (required) | Path to the black and white image with text. |
+| `--prompt` | (required) | The prompt for image generation. |
+| `--negative-prompt` | | Description of what to avoid. |
+| `--output-path` | `outputs` | Directory to save generated images. |
+| `--seed` | | Fixed seed for reproducibility. |
+| `--steps` | 30 | Number of iterations. |
+| `--n` | 1 | Number of images to generate. |
+| `--guidance-scale` | 7.5 | Strength of the prompt. |
+| `--controlnet-conditioning-scale` | 1.35 | Strength of the hidden text effect. |
+| `--width` / `--height` | 1024 | Image dimensions (SDXL works best at 1024x1024). |
+| `--sd-model` | `stabilityai/stable-diffusion-xl-base-1.0` | The base Stable Diffusion model. |
+| `--controlnet-model` | `monster-labs/control_v1p_sdxl_qrcode_monster` | The ControlNet model. |
+| `--run-modal` | `False` | Whether to run on Modal GPUs. |
 
+## Development
+
+The project is structured as a standard Python package.
+- `aimages/`: Contains the main source code.
+- `pyproject.toml`: Package configuration and dependencies.
+- `requirements.txt`: List of dependencies.
